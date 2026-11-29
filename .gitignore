@@ -10,3 +10,4 @@ artifacts/*.sqlite*
 artifacts/search_history_backups/
 data
 tmp
+.vscode/
