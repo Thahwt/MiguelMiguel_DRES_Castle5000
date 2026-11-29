@@ -24,7 +24,8 @@ or commentary."""
 
 
 class QwenCaptioner:
-    def __init__(self, model, revision, device, max_pixels, max_new_tokens, cache_dir):
+    def __init__(self, model, revision, device, max_pixels, max_new_tokens, cache_dir,
+                 local_files_only=False, device_map=None, max_memory=None):
         import torch
         from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
 
@@ -41,12 +42,16 @@ class QwenCaptioner:
         print(f"Loading {model} on {device} ({dtype})", flush=True)
         self.processor = AutoProcessor.from_pretrained(
             model, revision=revision, min_pixels=256 * 28 * 28,
-            max_pixels=max_pixels, cache_dir=str(cache_dir),
+            max_pixels=max_pixels, cache_dir=str(cache_dir), local_files_only=local_files_only,
         )
-        self.model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
-            model, revision=revision, cache_dir=str(cache_dir),
-            dtype=dtype,
-        ).to(device).eval()
+        options = {"revision": revision, "cache_dir": str(cache_dir),
+                   "dtype": dtype, "local_files_only": local_files_only}
+        if device_map is not None:
+            options.update(device_map=device_map, max_memory=max_memory)
+        self.model = Qwen2_5_VLForConditionalGeneration.from_pretrained(model, **options)
+        if device_map is None:
+            self.model = self.model.to(device)
+        self.model = self.model.eval()
 
     def __call__(self, path):
         from PIL import Image

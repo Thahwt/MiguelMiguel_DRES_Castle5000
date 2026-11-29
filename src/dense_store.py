@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from src.lexical_store import PROJECT_ROOT
+from src.image_exclusions import load_excluded_ids
 
 DEFAULT_DENSE_DB = PROJECT_ROOT / "artifacts/dense.sqlite"
 
@@ -97,7 +98,7 @@ def load_vectors(db, rows, dimension, allow_partial=False):
     return documents, np.stack(vectors)
 
 
-def search(documents, vectors, query_vector, top_k=10):
+def search(documents, vectors, query_vector, top_k=10, excluded_ids=None):
     if top_k < 1:
         raise ValueError("top_k must be positive")
     if vectors.ndim != 2 or len(documents) != len(vectors):
@@ -105,6 +106,8 @@ def search(documents, vectors, query_vector, top_k=10):
     query = unit_vectors(np.asarray(query_vector)[None, :], vectors.shape[1])[0]
     scores = np.clip(vectors @ query, -1.0, 1.0)
     # Stable ties by imageID; 5,000 vectors do not need an approximate index.
-    order = sorted(range(len(documents)), key=lambda i: (-float(scores[i]), documents[i]["imageID"]))
+    excluded = load_excluded_ids() if excluded_ids is None else excluded_ids
+    order = sorted((i for i in range(len(documents)) if documents[i]["imageID"] not in excluded),
+                   key=lambda i: (-float(scores[i]), documents[i]["imageID"]))
     return [{"imageID": documents[i]["imageID"], "file_path": documents[i]["file_path"],
              "cosine_score": float(scores[i])} for i in order[:top_k]]

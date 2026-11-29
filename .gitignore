@@ -7,4 +7,6 @@ artifacts/dres_history*.jsonl
 artifacts/*.tmp
 artifacts/hf_cache/
 artifacts/*.sqlite*
+artifacts/search_history_backups/
 data
+tmp

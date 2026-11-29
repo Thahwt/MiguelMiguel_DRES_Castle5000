@@ -6,4 +6,6 @@ numpy>=1.26
 torch>=2.6
 torchvision>=0.21
 transformers>=4.57,<6
+accelerate>=1,<2
+streamlit>=1.56,<2
 

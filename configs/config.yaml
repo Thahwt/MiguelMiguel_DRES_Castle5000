@@ -1,0 +1,30 @@
+# Castle5000 Image-to-Image Retrieval Configuration
+# ==================================================
+
+device:
+  preference: auto          # auto | cuda | cpu
+  allow_cpu_fallback: true
+
+models:
+  siglip:
+    model_id: google/siglip2-base-patch32-256
+    batch_size: 1
+    enabled: true
+
+  dinov2:
+    model_id: facebook/dinov2-small
+    batch_size: 2
+    enabled: true
+
+retrieval:
+  default_top_k: 20
+  rrf_k: 60
+  multi_reference_strategy: per_reference_rrf   # per_reference_rrf | mean_embedding
+  exclude_query_images: true
+
+paths:
+  image_dirs:                # Multiple batch directories
+    - data/Batch1
+    - data/Batch2
+    - data/Batch3
+  index_dir: data/indexes

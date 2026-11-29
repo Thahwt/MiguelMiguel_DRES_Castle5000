@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "enabled": true,
+  "description": "Visually reviewed CASTLE 2024 test-pattern frames; excluded from retrieval without deleting source images or embeddings.",
+  "review": {
+    "reference_imageID": "day1_Kitchen_08_126",
+    "thumbnail_size": [
+      64,
+      36
+    ],
+    "max_rgb_mae": 8,
+    "matched_images": 50,
+    "nearest_other_image_rgb_mae": 72.8848
+  },
+  "images": [
+    {
+      "imageID": "day1_Kitchen_08_102",
+      "sha256": "a4d4f3e2f12f5429423fbdb129beffc2c606b629ca3e590d53da3b49ebbdc54c",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_104",
+      "sha256": "b0dd732f037eccf679a3ee00591196b2c57c00be2f8ad4c35b6c817c996f214e",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_12",
+      "sha256": "a4d4f3e2f12f5429423fbdb129beffc2c606b629ca3e590d53da3b49ebbdc54c",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_122",
+      "sha256": "a4d4f3e2f12f5429423fbdb129beffc2c606b629ca3e590d53da3b49ebbdc54c",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_124",
+      "sha256": "b0dd732f037eccf679a3ee00591196b2c57c00be2f8ad4c35b6c817c996f214e",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_126",
+      "sha256": "beed8ffc1b0b0dc9175339939a788e6e57f9c8e1a605621a386824b7533e4431",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_13",
+      "sha256": "5853be58e0eb1f4a379bd7a8d6497d2ea3be6c4ac36ca111010837c9ccdf5560",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_149",
+      "sha256": "b0dd732f037eccf679a3ee00591196b2c57c00be2f8ad4c35b6c817c996f214e",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_153",
+      "sha256": "5853be58e0eb1f4a379bd7a8d6497d2ea3be6c4ac36ca111010837c9ccdf5560",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_155",
+      "sha256": "17614ab27484b2ab52e609d57c0729c4d2c038f6806aa5703622269c20e0df85",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_161",
+      "sha256": "beed8ffc1b0b0dc9175339939a788e6e57f9c8e1a605621a386824b7533e4431",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_17",
+      "sha256": "a4d4f3e2f12f5429423fbdb129beffc2c606b629ca3e590d53da3b49ebbdc54c",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_176",
+      "sha256": "beed8ffc1b0b0dc9175339939a788e6e57f9c8e1a605621a386824b7533e4431",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_182",
+      "sha256": "a4d4f3e2f12f5429423fbdb129beffc2c606b629ca3e590d53da3b49ebbdc54c",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_195",
+      "sha256": "17614ab27484b2ab52e609d57c0729c4d2c038f6806aa5703622269c20e0df85",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_196",
+      "sha256": "beed8ffc1b0b0dc9175339939a788e6e57f9c8e1a605621a386824b7533e4431",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_209",
+      "sha256": "b0dd732f037eccf679a3ee00591196b2c57c00be2f8ad4c35b6c817c996f214e",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_232",
+      "sha256": "a4d4f3e2f12f5429423fbdb129beffc2c606b629ca3e590d53da3b49ebbdc54c",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_250",
+      "sha256": "17614ab27484b2ab52e609d57c0729c4d2c038f6806aa5703622269c20e0df85",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_28",
+      "sha256": "5853be58e0eb1f4a379bd7a8d6497d2ea3be6c4ac36ca111010837c9ccdf5560",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_35",
+      "sha256": "17614ab27484b2ab52e609d57c0729c4d2c038f6806aa5703622269c20e0df85",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_53",
+      "sha256": "5853be58e0eb1f4a379bd7a8d6497d2ea3be6c4ac36ca111010837c9ccdf5560",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_55",
+      "sha256": "17614ab27484b2ab52e609d57c0729c4d2c038f6806aa5703622269c20e0df85",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_6",
+      "sha256": "beed8ffc1b0b0dc9175339939a788e6e57f9c8e1a605621a386824b7533e4431",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_8",
+      "sha256": "5853be58e0eb1f4a379bd7a8d6497d2ea3be6c4ac36ca111010837c9ccdf5560",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_86",
+      "sha256": "beed8ffc1b0b0dc9175339939a788e6e57f9c8e1a605621a386824b7533e4431",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_90",
+      "sha256": "17614ab27484b2ab52e609d57c0729c4d2c038f6806aa5703622269c20e0df85",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_91",
+      "sha256": "beed8ffc1b0b0dc9175339939a788e6e57f9c8e1a605621a386824b7533e4431",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_08_99",
+      "sha256": "b0dd732f037eccf679a3ee00591196b2c57c00be2f8ad4c35b6c817c996f214e",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_13_2481",
+      "sha256": "781864aa303200b43d70af6362b98f94886584e1ff8927bed8b724a1450cef00",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_13_2483",
+      "sha256": "781864aa303200b43d70af6362b98f94886584e1ff8927bed8b724a1450cef00",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3453",
+      "sha256": "b178fdb0ceb63235748de0ec709e68b063842b5caa3677314767a9fdf6de7fdf",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3462",
+      "sha256": "19c95f748279b1a65540aaae502b05f14ea627e97bb1091addb56012de4161af",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3473",
+      "sha256": "0ac6699869760e1299b7e3b0dc4bd557ca0ea2d29fdf347693532e4289039d88",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3493",
+      "sha256": "4fadb57b926275f65ba6c3cf1e396d871652e597419cc7f3d68f2a22dd077565",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3499",
+      "sha256": "9ad4ae718db5e751936c4b31f60efc375434ab91017b3a8e5066863719e408d2",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3506",
+      "sha256": "9fb3a54c8b13639254c3b6fe13b4264850e25ac0eab77a6b628cfe9b62669e31",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3507",
+      "sha256": "9646d2e82a22c584d149e0f75bba652c7cc286a10f926b9662e20774d4dedc38",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3509",
+      "sha256": "9646d2e82a22c584d149e0f75bba652c7cc286a10f926b9662e20774d4dedc38",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3510",
+      "sha256": "02b6d18380561ca4e335d620bf53034c355b4ae45cb6103712165e45ce52dc79",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3523",
+      "sha256": "cf077f111210eb73fc4eebcc4dd5c43ea7ecbc9cc1da0bb9d966b98ac32b90a0",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3556",
+      "sha256": "7bc794c5e370427df15855208afadbcc835079e0d23150c6bce9add6a9bf0e00",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3563",
+      "sha256": "7bc794c5e370427df15855208afadbcc835079e0d23150c6bce9add6a9bf0e00",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3573",
+      "sha256": "7bc794c5e370427df15855208afadbcc835079e0d23150c6bce9add6a9bf0e00",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3575",
+      "sha256": "7bc794c5e370427df15855208afadbcc835079e0d23150c6bce9add6a9bf0e00",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3584",
+      "sha256": "9b3aa375d2f5bdc389653b5440ea0d59d10d2135e14943877671fc1c710f9d05",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3587",
+      "sha256": "9b3aa375d2f5bdc389653b5440ea0d59d10d2135e14943877671fc1c710f9d05",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3588",
+      "sha256": "7bc794c5e370427df15855208afadbcc835079e0d23150c6bce9add6a9bf0e00",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3591",
+      "sha256": "97f9869695234613560f591431623f2139fd99a24add082c318319ba968c23b3",
+      "reason": "castle2024_test_pattern"
+    },
+    {
+      "imageID": "day1_Kitchen_20_3596",
+      "sha256": "97f9869695234613560f591431623f2139fd99a24add082c318319ba968c23b3",
+      "reason": "castle2024_test_pattern"
+    }
+  ]
+}

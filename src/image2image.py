@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from PIL import Image
+from src.image_exclusions import load_excluded_ids
 
 
 # ==============================================================================
@@ -185,6 +186,7 @@ class ImageToImageRetriever:
         rrf_k: int = 60,
         default_top_k: int = 20,
         exclude_query_images: bool = True,
+        excluded_image_ids: Optional[Set[str]] = None,
     ):
         self.metadata = metadata.copy()
         self.siglip_embeddings = siglip_embeddings
@@ -209,6 +211,9 @@ class ImageToImageRetriever:
             if "file_name" in row and pd.notna(row["file_name"]):
                 self.id_to_idx[str(row["file_name"]).strip()] = idx
 
+        excluded = load_excluded_ids() if excluded_image_ids is None else excluded_image_ids
+        self.excluded_indices = {self.id_to_idx[key] for key in excluded if key in self.id_to_idx}
+
     def _resolve_indices(self, image_ids: Union[str, List[str]]) -> List[int]:
         """Convert input image ID(s) to metadata indices."""
         if isinstance(image_ids, str):
@@ -218,7 +223,10 @@ class ImageToImageRetriever:
         for raw_id in image_ids:
             clean_id = str(raw_id).strip()
             if clean_id in self.id_to_idx:
-                indices.append(self.id_to_idx[clean_id])
+                index = self.id_to_idx[clean_id]
+                if index in self.excluded_indices:
+                    raise ValueError(f"Image is excluded from retrieval: {raw_id}")
+                indices.append(index)
             else:
                 raise KeyError(
                     f"Image ID '{raw_id}' not found in metadata. "
@@ -258,7 +266,7 @@ class ImageToImageRetriever:
             reference_image_ids = [reference_image_ids]
 
         ref_indices = self._resolve_indices(reference_image_ids)
-        exclude_set = set(ref_indices) if self.exclude_query_images else set()
+        exclude_set = self.excluded_indices | (set(ref_indices) if self.exclude_query_images else set())
         exclude_list = list(exclude_set) if exclude_set else None
 
         # Compute query representation

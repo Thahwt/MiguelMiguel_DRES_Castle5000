@@ -9,6 +9,7 @@ import unicodedata
 from pathlib import Path
 
 from src.lexical_store import DEFAULT_DB, DEFAULT_MANIFEST, connect, find_caption, read_manifest
+from src.image_exclusions import load_excluded_ids
 
 
 def build_index(db, rows, allow_partial=False):
@@ -34,7 +35,7 @@ def build_index(db, rows, allow_partial=False):
     return len(documents), len(missing)
 
 
-def search(db, query, top_k=10):
+def search(db, query, top_k=10, excluded_ids=None):
     if top_k < 1:
         raise ValueError("top_k must be positive")
     # Literal OR terms: no user-supplied FTS operators; allow partial word overlap.
@@ -44,9 +45,11 @@ def search(db, query, top_k=10):
     expression = " OR ".join('"' + term + '"' for term in terms)
     if not db.execute("SELECT 1 FROM sqlite_master WHERE name='caption_fts'").fetchone():
         raise ValueError("No current BM25 index. Run: python -m src.bm25 build")
+    excluded = sorted(load_excluded_ids() if excluded_ids is None else excluded_ids)
+    exclusion_sql = (" AND imageID NOT IN (" + ",".join("?" for _ in excluded) + ")") if excluded else ""
     matches = db.execute("""SELECT imageID, file_path, caption, bm25(caption_fts) AS score
-        FROM caption_fts WHERE caption_fts MATCH ? ORDER BY score, imageID LIMIT ?""",
-        (expression, top_k),
+        FROM caption_fts WHERE caption_fts MATCH ?""" + exclusion_sql + " ORDER BY score, imageID LIMIT ?",
+        (expression, *excluded, top_k),
     )
     return [dict(zip(("imageID", "file_path", "caption", "bm25_score"), row)) for row in matches]
 

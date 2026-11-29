@@ -1,7 +1,150 @@
 # Castle5000: dataset manifest
 
+## Streamlit: tìm kiếm, nộp bài và đối chiếu sau thi
+
+Chạy từ thư mục gốc dự án, bằng Python của môi trường `legalqa` để dùng GPU:
+
+```powershell
+conda activate legalqa
+python -m pip install -r requirements.txt
+python -m streamlit run streamlit_app.py --server.address 127.0.0.1
+```
+
+Mở địa chỉ Streamlit in trong terminal (mặc định `http://localhost:8501`).
+App có ba khu vực: **Tìm kiếm & nộp bài**, **Lịch sử search**, **Đối chiếu đáp án**.
+Chọn/tạo **Phiên ghi log** riêng cho mỗi buổi thi và điền **Tên task** trước khi
+tìm. Có thể tìm bằng chữ, dịch Việt → Anh cho BM25, tìm image-to-image, xem ảnh/
+crop, chọn tối đa 4 ảnh QA, dùng VLM gợi ý rồi xem trước/nộp KIS hoặc QA trên DRES.
+Các model/index được dùng lại giữa những lần Streamlit chạy lại giao diện;
+thao tác phân trang, chọn ảnh, xem lịch sử không tự chạy lại search. Model dùng
+chung có khóa để tránh hai thao tác tìm kiếm/VLM đồng thời giải phóng model của nhau.
+
+### Nhật ký query và kết quả
+
+Mặc định app ở **chế độ thử, không lưu lượt tìm**. Bật **Lưu log tìm kiếm** ở
+sidebar trước khi thi hoặc khi muốn ghi lại kết quả. Khi tắt, search/phân trang/
+QA vẫn hoạt động nhưng query và kết quả chỉ ở RAM; không lưu bù các lượt đã
+chạy khi tắt. Nhật ký nộp DRES tiếp tục hoạt động riêng.
+
+Để làm mới dữ liệu test, vào **Lịch sử search → Làm mới log phiên đang chọn**,
+xác nhận đúng phiên rồi bấm **Làm mới log phiên này**. App sao lưu SQLite vào
+`artifacts/search_history_backups/`, sau đó xóa các lượt search và đáp án đối
+chiếu của phiên đó. Các phiên khác và `dres_history.jsonl` được giữ nguyên.
+
+`artifacts/search_history.sqlite` lưu bền vững từng lượt search: phiên, task,
+câu hỏi QA, loại truy vấn, query gốc, query BM25 thực tế/bản dịch, ảnh tham chiếu,
+tham số, dấu vân tay gallery, thời điểm UTC, thời gian chạy, trạng thái và toàn bộ
+top K trả về theo đúng thứ tự, ID, đường dẫn, điểm số. **Top K mặc định 100**,
+hiển thị 12 ảnh/trang nhưng lưu cả 100 kết quả nếu truy vấn trả đủ. Không cần
+tìm lại sau khi có đáp án. Log giữ cả lượt 0 kết quả, lỗi và lượt đang chạy bị
+gián đoạn. Tài khoản/mật khẩu/session đăng nhập DRES không được ghi vào log search.
+`session_id` trong file xuất là ID phiên ghi log của app. Giao diện hiển thị giờ
+UTC+7; các timestamp gốc trong SQLite/JSON giữ UTC để đối chiếu nhất quán.
+
+Trong **Lịch sử search**, tải JSON hoặc CSV của toàn bộ kết quả. Có thể gán/sửa
+nhãn task cho lượt chưa gắn nhãn; nhãn gốc và thứ hạng vẫn được giữ. Nhật ký nộp
+DRES tiếp tục nằm ở `artifacts/dres_history.jsonl`. Các file SQLite được bỏ qua
+bởi git. Logging này ghi các lượt tìm mới trong app Streamlit.
+
+### Đáp án thầy cung cấp và rank đã tìm được
+
+Trong **Đối chiếu đáp án**, nhập ID đúng cho từng task hoặc tải/dán CSV UTF-8:
+
+```csv
+task_label,imageID
+KIS01,08_527.jpg
+KIS01,day1_Kitchen_08_534
+QA01,11_2625.jpg
+```
+
+Một task có thể có nhiều ID đúng, mỗi ID một dòng. Hỗ trợ tên ngắn/full ID và
+giữ nguyên số 0 đầu. Tên task phải khớp log; nếu file có cột `session_id`, giá
+trị phải khớp phiên đang chọn. Nạp đáp án chỉ cập nhật các task có trong file,
+giữ các task khác. Nếu dùng lại tên task ở nhiều buổi DRES trong cùng phiên,
+app yêu cầu sửa nhãn trước khi đối chiếu để tránh gộp nhầm.
+
+Báo cáo cho biết **rank ảnh đúng trong từng query**, các ID/rank đã khớp và
+**rank tốt nhất theo task** (giá trị nhỏ nhất qua các lần tìm). Ví dụ query A
+tìm đúng ở rank 37, query B ở rank 8 thì báo cáo từng query là 37/8, còn best
+rank của task là 8. Có Hit@1/5/10/20/50/100, Recall@K theo tập ID đã nhập và
+MRR theo best rank trong phần log. Có thể tải báo cáo CSV/JSON.
+
+**Giới hạn đánh giá:** rank trống nghĩa là chưa thấy trong phần top K đã lưu,
+không kết luận ảnh không tồn tại trong gallery. Hit@K/Recall@K chỉ dùng task
+có ít nhất một lượt search thành công yêu cầu top K trở lên; cột `eligible_tasks`
+cho biết số task đủ độ sâu. Lượt chỉ lưu top 20 không được mặc định tính là
+miss ở Hit@100. MRR dùng phần kết quả đã lưu, task chưa có log/không thấy có
+giá trị 0; đây không phải MRR trên toàn bộ gallery hay điểm chấm đáp án QA của DRES.
+
+## UI tìm kiếm và nộp bài KIS / QA
+
+Danh sách `configs/excluded_images.json` hiện loại **50 ảnh test pattern CASTLE**
+khỏi BM25, dense và image-to-image, còn **4.950 ảnh tìm kiếm**. Bộ lọc áp dụng
+trước top K ở các hàm search dùng chung, bao gồm các notebook retrieval cũ.
+Ảnh gốc, manifest, caption và embedding được giữ nguyên; không cần embed lại
+hay thay đổi thứ tự các dòng vector. Khôi phục bằng cách đặt `enabled: false`
+trong file JSON (cú pháp JSON: `"enabled": false`) rồi khởi tạo lại service/UI.
+Sau khi cập nhật code, restart kernel và Run All để nạp các hàm search mới.
+
+Mở `competition_ui.ipynb`, chọn kernel **legalqa**, rồi **Run All**. Nhập query,
+chọn Top K và nhánh Hybrid/BM25/SigLIP2. Bấm **+ Tham chiếu** trên các ảnh kết quả
+để tìm ảnh tương tự bằng SigLIP2 + DINOv2; hỗ trợ một/nhiều ID và relevance feedback.
+Kết quả có phân trang, điểm số, nút chọn ảnh, xem ảnh lớn và crop.
+
+Mở **Kết nối DRES** để đăng nhập, chọn buổi thi, bấm **Cập nhật task** và đối chiếu
+tên task với Viewer. Với KIS chọn ảnh; với QA nhập đáp án từ ảnh. Bấm
+**Xem trước bài nộp → Nộp lên DRES** ngay trên UI. Đổi nội dung/task phải xem trước
+lại. Dùng chung cơ chế kiểm tra task và lịch sử chống nộp trùng của `DresClient`.
+Không cần chuyển qua ba notebook cũ hay chạy lại code khi đổi query.
+
+UI dùng các index hiện có, không build lại dữ liệu. Tìm bằng ảnh chỉ nhận ảnh
+trong manifest; crop dùng để xem, KIS nộp ảnh gốc. Mặc định chỉ dùng checkpoint
+đã tải và nạp mô hình chữ ở lần tìm Hybrid/SigLIP2 đầu tiên. Không thêm dependency.
+
+### Query tiếng Việt → tiếng Anh cho BM25
+
+UI mặc định dịch query Việt → Anh bằng Ollama local (`qwen2.5:3b`) trước khi tìm
+BM25; SigLIP2 giữ query gốc. Mở Ollama hoặc chạy `ollama serve`, kiểm tra model
+có sẵn bằng `ollama list`. Không cần API key, không tự tải model. Dùng nút
+**Dịch / xem trước** để kiểm tra và sửa bản dịch trong ô **BM25 (EN)**; ô này có
+nội dung sẽ ghi đè bước dịch. Query đã là tiếng Anh có thể tắt dịch để tìm nhanh.
+
+Module `src/query_translation.py` cache tối đa 128 bản dịch trong RAM, chạy CPU
+mặc định để dành VRAM cho tìm ảnh. Đổi model/GPU dịch trong ô setup notebook.
+Nếu dịch lỗi, UI hiển thị lỗi để thử lại hoặc nhập BM25 tiếng Anh thủ công.
+Bản dịch tự sinh được xóa khi đổi query gốc; query BM25 sửa tay được giữ lại.
+Khi gọi `SearchService.search_text` ngoài UI, bật dịch bằng `translate_vi=True`.
+
+### VLM gợi ý đáp án QA
+
+Trong task QA, nhập câu hỏi từ Viewer và chọn ảnh bằng chứng, rồi bấm
+**Gợi ý bằng VLM**. Model local `Qwen/Qwen2.5-VL-3B-Instruct` đọc trực tiếp ảnh
+và trả đáp án ngắn kèm bằng chứng; hỗ trợ câu hỏi Việt/Anh, mặc định đáp án
+tiếng Anh. Chọn ngôn ngữ đáp án trên UI. Bấm **Dùng gợi ý** để đưa câu trả lời
+vào ô đáp án, kiểm tra/sửa rồi **Xem trước bài nộp → Nộp lên DRES**.
+
+Bấm **+ Ảnh QA** trên các kết quả để gom **1–4 ảnh**, hoặc **Thêm ảnh đang xem**.
+Danh sách có thumbnail/ID, nút gỡ từng ảnh và xóa toàn bộ. VLM đọc chung các ảnh
+trong một lượt, kèm nhãn ảnh để đối chiếu bằng chứng. Danh sách được giữ khi
+đổi query/trang kết quả và xóa khi đổi buổi thi/task hoặc chuyển KIS. Danh sách
+trống thì dùng ảnh đang xem như trước. **+ Tham chiếu** dành cho image-to-image.
+Model được yêu cầu tránh cộng lặp số người giữa các frame và báo không đủ bằng
+chứng khi các ảnh cho đáp án mâu thuẫn; vẫn cần người kiểm tra gợi ý.
+
+Module `src/vlm_qa.py` dùng lại loader caption, chỉ nạp checkpoint local khi
+cần và không thay đổi caption/index. Crop chỉ hỗ trợ một ảnh; xóa crop khi hỏi
+nhiều ảnh, toàn cảnh hoặc tổng số người. Đổi ảnh/câu hỏi/crop/task/ngôn ngữ sẽ xóa
+gợi ý cũ. Đáp án dùng nguyên từ gợi ý cũng được xóa nếu ngữ cảnh đổi; bản đã
+sửa tay được giữ lại. VLM có thể báo chưa đủ bằng chứng để trả lời.
+
+SigLIP2 và VLM được giải phóng/nạp luân phiên, giữ index trong RAM. VLM dùng
+Accelerate để chia trọng số GPU/CPU cho máy 8 GB VRAM. Cấu hình `QA_MODEL`,
+`QA_DEVICE`, `QA_MAX_NEW_TOKENS` ở ô setup notebook. Không cần API key/Ollama
+cho VLM; dùng cache `artifacts/hf_cache`. Sau khi cập nhật code, restart kernel
+và Run All. Chạy `python -m pip install -r requirements.txt` nếu thiếu Accelerate.
+
 Pipeline hiện có: quét ảnh, tạo manifest, VLM caption, tìm kiếm hybrid BM25 trên
-caption + SigLIP 2 Large, baseline QA thủ công và notebook client nộp KIS/QA lên DRES.
+caption + SigLIP 2 Large, VLM gợi ý QA có người kiểm tra và notebook client nộp KIS/QA lên DRES.
 
 ## Cài đặt và chạy
 
