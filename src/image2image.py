@@ -11,13 +11,23 @@ Supports:
 """
 
 import os
+import sys
+from pathlib import Path
 from typing import List, Optional, Union, Tuple, Dict, Set
 from collections import defaultdict
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from PIL import Image
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 from src.image_exclusions import load_excluded_ids
+
+DEFAULT_INDEX_DIR = PROJECT_ROOT / "artifacts" / "image_indexes"
+DEFAULT_DATA_ROOT = PROJECT_ROOT / "data" / "Filtered_All_Data"
 
 
 # ==============================================================================
@@ -413,34 +423,68 @@ class ImageToImageRetriever:
         return combined, results, df
 
 
+def load_image_retriever(
+    index_dir: Union[str, Path] = DEFAULT_INDEX_DIR,
+    data_root: Union[str, Path] = DEFAULT_DATA_ROOT,
+    rrf_k: int = 60,
+    default_top_k: int = 20,
+    exclude_query_images: bool = True,
+    excluded_image_ids: Optional[Set[str]] = None,
+) -> ImageToImageRetriever:
+    """Load metadata and normalized SigLIP2 + DINOv2 embeddings from artifacts/image_indexes."""
+    directory = Path(index_dir).resolve()
+    data_root = Path(data_root).resolve()
+    metadata = pd.read_csv(directory / "metadata.csv").reset_index(drop=True)
+    if "file_name" in metadata.columns:
+        resolved_paths = []
+        for _, row in metadata.iterrows():
+            candidate = data_root / str(row["file_name"])
+            resolved_paths.append(str(candidate) if candidate.exists() else str(row.get("image_path", "")))
+        metadata["image_path"] = resolved_paths
+    siglip = np.load(directory / "siglip_embeddings.npy", allow_pickle=False)
+    dinov2 = np.load(directory / "dinov2_embeddings.npy", allow_pickle=False)
+    return ImageToImageRetriever(
+        metadata=metadata,
+        siglip_embeddings=siglip,
+        dinov2_embeddings=dinov2,
+        rrf_k=rrf_k,
+        default_top_k=default_top_k,
+        exclude_query_images=exclude_query_images,
+        excluded_image_ids=excluded_image_ids,
+    )
+
+
 # ==============================================================================
 # 4. Visualization Utilities
 # ==============================================================================
 
-def get_image_path(metadata: pd.DataFrame, image_id: str, base_dir: str = ".") -> str:
-    """Resolve image path from metadata row or search directory."""
+def get_image_path(metadata: pd.DataFrame, image_id: str, base_dir: Union[str, Path] = PROJECT_ROOT) -> str:
+    """Resolve image path from metadata row or data/Filtered_All_Data."""
+    base_dir = str(base_dir)
     clean_id = str(image_id).strip()
+    stem = clean_id.removeprefix("day1_Kitchen_")
     id_col = "image_id" if "image_id" in metadata.columns else "imageID"
-    matches = metadata[metadata[id_col] == clean_id]
+    matches = metadata[metadata[id_col].isin([clean_id, stem, f"day1_Kitchen_{stem}"])]
 
     if len(matches) > 0:
         row = matches.iloc[0]
         path = row.get("image_path") or row.get("file_path")
         if path and os.path.exists(path):
             return path
-        # Try relative to base_dir
         if path:
-            candidate = os.path.join(base_dir, path)
-            if os.path.exists(candidate):
-                return candidate
-            candidate2 = os.path.join(base_dir, "data", path)
-            if os.path.exists(candidate2):
-                return candidate2
+            for candidate in (
+                os.path.join(base_dir, path),
+                os.path.join(base_dir, "data", "Filtered_All_Data", path),
+                os.path.join(base_dir, "data", path),
+            ):
+                if os.path.exists(candidate):
+                    return candidate
 
-    # Fallback scan in Filtered_All_Data folder
-    candidate = os.path.join(base_dir, "data", "Filtered_All_Data", f"{clean_id}.jpg")
-    if os.path.exists(candidate):
-        return candidate
+    # Fallback scan in data/Filtered_All_Data folder
+    for ext in (".jpg", ".jpeg", ".png"):
+        candidate = os.path.join(base_dir, "data", "Filtered_All_Data", f"{stem}{ext}")
+        if os.path.exists(candidate):
+            return candidate
     return ""
 
 

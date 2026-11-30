@@ -8,6 +8,7 @@ artifacts/*.tmp
 artifacts/hf_cache/
 artifacts/*.sqlite*
 artifacts/search_history_backups/
+artifacts/image_indexes/
 data
 tmp
 .vscode/

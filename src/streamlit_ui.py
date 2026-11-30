@@ -47,7 +47,9 @@ def get_runtime(root, stamp):
 
 def runtime_stamp(root):
     paths = ("artifacts/manifest.csv", "configs/excluded_images.json", "artifacts/dense.sqlite",
-             "artifacts/lexical.sqlite", "data/indexes/metadata.csv", "data/indexes/siglip_embeddings.npy",
+             "artifacts/lexical.sqlite", "artifacts/image_indexes/metadata.csv",
+             "artifacts/image_indexes/siglip_embeddings.npy", "artifacts/image_indexes/dinov2_embeddings.npy",
+             "data/indexes/metadata.csv", "data/indexes/siglip_embeddings.npy",
              "data/indexes/dinov2_embeddings.npy")
     return tuple((p, (root / p).stat().st_mtime_ns if (root / p).exists() else None) for p in paths)
 
@@ -57,7 +59,7 @@ def init_state():
         "kind": "KIS", "task_label": "", "question": "", "answer": "", "answer_language": "en",
         "crop": "", "active_image": "", "qa_images": [], "refs_text": "", "text_query": "",
         "bm25_query": "", "translate_vi": True, "branch": "hybrid", "strategy": "mean_embedding",
-        "top_k": 100, "search_mode": "text", "results": [], "result_log_id": "", "page": 0, "prepared": None,
+        "top_k": 10, "search_mode": "text", "results": [], "result_log_id": "", "page": 0, "prepared": None,
         "suggestion": None, "adopted_answer": None, "generated_translation": None,
         "client": None, "evaluations": [], "evaluation_id": "", "task_identity": None,
         "record_searches": False, "result_context": None,

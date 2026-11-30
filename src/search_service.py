@@ -175,12 +175,14 @@ class SearchService:
 
         from src.image2image import ImageToImageRetriever
 
-        directory = self.root / "data/indexes"
+        directory = self.root / "artifacts/image_indexes"
+        if not (directory / "metadata.csv").exists():
+            directory = self.root / "data/indexes"
         metadata = pd.read_csv(directory / "metadata.csv").reset_index(drop=True)
         ids = [to_item_name(value) for value in metadata["image_id"]]
         if len(ids) != len(set(ids)) or set(ids) != set(self.rows_by_id):
             raise ValueError("Index image-to-image không khớp ID trong manifest.")
-        # Resolve current paths through the manifest, including nested batches.
+        # Resolve current paths through the manifest.
         metadata["image_id"] = ids
         metadata["file_name"] = [Path(self.rows_by_id[key]["file_path"]).name for key in ids]
         metadata["image_path"] = [str(self.data_root / self.rows_by_id[key]["file_path"]) for key in ids]
