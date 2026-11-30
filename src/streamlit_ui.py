@@ -437,7 +437,7 @@ def render_search(runtime, history):
             st.selectbox("Nhánh tìm kiếm", ["hybrid", "lexical", "dense"], key="branch")
         else:
             st.text_area("ID ảnh tham chiếu", key="refs_text", placeholder="08_527, 08_534")
-            st.selectbox("Kết hợp ảnh", ["mean_embedding", "per_reference_rrf"], key="strategy")
+            st.selectbox("Kết hợp ảnh", ["mean_embedding", "dinov2", "siglipv2"], key="strategy")
         if st.button("Tìm kiếm & ghi log" if s.record_searches else "Tìm kiếm (không lưu log)", key="search", type="primary"):
             invalidate()
             s.results = []

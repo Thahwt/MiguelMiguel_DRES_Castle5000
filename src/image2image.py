@@ -5,7 +5,7 @@ Adapted from DS314_CuoiKi retrieval pipelines.
 Supports:
 - Single or multiple reference query image IDs
 - Configurable top-k
-- Multi-model hybrid fusion (SigLIP2 + DINOv2 via Reciprocal Rank Fusion)
+- Multi-model hybrid fusion (SigLIP2 + DINOv2 via Reciprocal Rank Fusion) or single-model retrieval (DINOv2 / SigLIP2)
 - Output reporting with Image ID, SigLIP2 Score, DINOv2 Score, and Hybrid Score
 - 2-Round Retrieval with Relevance Feedback
 """
@@ -251,25 +251,33 @@ class ImageToImageRetriever:
         strategy: str = "mean_embedding",
     ) -> List[dict]:
         """
-        Perform hybrid image retrieval.
+        Perform image retrieval.
 
         Args:
             reference_image_ids: 1 or multiple image IDs
             top_k: Number of retrieved results
-            strategy: 'mean_embedding' or 'per_reference_rrf'
+            strategy: 'mean_embedding' (SigLIP2 + DINOv2 RRF), 'dinov2', or 'siglipv2'
 
         Returns:
             List of result dictionaries with:
-            - final_rank
-            - image_id
-            - siglip_score
-            - dinov2_score
-            - hybrid_score
-            - file_name
-            - image_path
+- final_rank
+- image_id
+- siglip_score
+- dinov2_score
+- hybrid_score
+- file_name
+- image_path
         """
-        if self.siglip_embeddings is None or self.dinov2_embeddings is None:
-            raise RuntimeError("Both SigLIP2 and DINOv2 embeddings are required for hybrid retrieval.")
+        valid_strategies = {"mean_embedding", "dinov2", "siglipv2"}
+        if strategy not in valid_strategies:
+            raise ValueError(f"Unsupported strategy '{strategy}'. Must be one of {sorted(valid_strategies)}.")
+
+        if strategy == "mean_embedding" and (self.siglip_embeddings is None or self.dinov2_embeddings is None):
+            raise RuntimeError("Both SigLIP2 and DINOv2 embeddings are required for 'mean_embedding' hybrid retrieval.")
+        if strategy == "dinov2" and self.dinov2_embeddings is None:
+            raise RuntimeError("DINOv2 embeddings are required for 'dinov2' retrieval.")
+        if strategy == "siglipv2" and self.siglip_embeddings is None:
+            raise RuntimeError("SigLIP2 embeddings are required for 'siglipv2' retrieval.")
 
         top_k = top_k or self.default_top_k
         if isinstance(reference_image_ids, str):
@@ -279,20 +287,25 @@ class ImageToImageRetriever:
         exclude_set = self.excluded_indices | (set(ref_indices) if self.exclude_query_images else set())
         exclude_list = list(exclude_set) if exclude_set else None
 
-        # Compute query representation
-        if len(ref_indices) == 1:
-            q_siglip = self.siglip_embeddings[ref_indices[0]:ref_indices[0] + 1]
-            q_dinov2 = self.dinov2_embeddings[ref_indices[0]:ref_indices[0] + 1]
-        else:
-            q_siglip = mean_query_embedding(self.siglip_embeddings[ref_indices])
-            q_dinov2 = mean_query_embedding(self.dinov2_embeddings[ref_indices])
+        # Compute cosine similarities for available embeddings
+        siglip_sims = None
+        if self.siglip_embeddings is not None:
+            if len(ref_indices) == 1:
+                q_siglip = self.siglip_embeddings[ref_indices[0]:ref_indices[0] + 1]
+            else:
+                q_siglip = mean_query_embedding(self.siglip_embeddings[ref_indices])
+            siglip_sims = cosine_similarity_matrix(q_siglip, self.siglip_embeddings)[0]
 
-        # Exact cosine similarities across entire dataset
-        siglip_sims = cosine_similarity_matrix(q_siglip, self.siglip_embeddings)[0]
-        dinov2_sims = cosine_similarity_matrix(q_dinov2, self.dinov2_embeddings)[0]
+        dinov2_sims = None
+        if self.dinov2_embeddings is not None:
+            if len(ref_indices) == 1:
+                q_dinov2 = self.dinov2_embeddings[ref_indices[0]:ref_indices[0] + 1]
+            else:
+                q_dinov2 = mean_query_embedding(self.dinov2_embeddings[ref_indices])
+            dinov2_sims = cosine_similarity_matrix(q_dinov2, self.dinov2_embeddings)[0]
 
-        # Hybrid fusion ranking
-        if len(ref_indices) == 1 or strategy == "mean_embedding":
+        # Ranking by selected strategy
+        if strategy == "mean_embedding":
             extended_k = min(top_k * 5, len(self.metadata))
             siglip_ranking = rank_by_similarity(
                 siglip_sims, top_k=extended_k, exclude_indices=exclude_list
@@ -308,48 +321,34 @@ class ImageToImageRetriever:
                 top_k=top_k,
                 exclude_indices=exclude_set,
             )
-        else:
-            # per_reference_rrf
-            extended_k = min(top_k * 5, len(self.metadata))
-            siglip_per_ref = []
-            dinov2_per_ref = []
-
-            for ref_idx in ref_indices:
-                s_emb = self.siglip_embeddings[ref_idx:ref_idx + 1]
-                s_sim = cosine_similarity_matrix(s_emb, self.siglip_embeddings)
-                siglip_per_ref.append(
-                    rank_by_similarity(s_sim, top_k=extended_k, exclude_indices=exclude_list)[0]
-                )
-
-                d_emb = self.dinov2_embeddings[ref_idx:ref_idx + 1]
-                d_sim = cosine_similarity_matrix(d_emb, self.dinov2_embeddings)
-                dinov2_per_ref.append(
-                    rank_by_similarity(d_sim, top_k=extended_k, exclude_indices=exclude_list)[0]
-                )
-
-            siglip_fused = multi_reference_rrf(
-                siglip_per_ref, k=self.rrf_k, top_k=extended_k, exclude_indices=exclude_set
-            )
-            dinov2_fused = multi_reference_rrf(
-                dinov2_per_ref, k=self.rrf_k, top_k=extended_k, exclude_indices=exclude_set
-            )
-
-            siglip_ranking = [
-                {"index": item["index"], "rank": item["final_rank"], "score": item["fusion_score"]}
-                for item in siglip_fused
+        elif strategy == "dinov2":
+            dinov2_ranking = rank_by_similarity(
+                dinov2_sims, top_k=top_k, exclude_indices=exclude_list
+            )[0]
+            fused = [
+                {
+                    "index": item["index"],
+                    "siglip_rank": None,
+                    "dinov2_rank": item["rank"],
+                    "fusion_score": float(item["score"]),
+                    "final_rank": item["rank"],
+                }
+                for item in dinov2_ranking
             ]
-            dinov2_ranking = [
-                {"index": item["index"], "rank": item["final_rank"], "score": item["fusion_score"]}
-                for item in dinov2_fused
+        else:  # strategy == "siglipv2"
+            siglip_ranking = rank_by_similarity(
+                siglip_sims, top_k=top_k, exclude_indices=exclude_list
+            )[0]
+            fused = [
+                {
+                    "index": item["index"],
+                    "siglip_rank": item["rank"],
+                    "dinov2_rank": None,
+                    "fusion_score": float(item["score"]),
+                    "final_rank": item["rank"],
+                }
+                for item in siglip_ranking
             ]
-
-            fused = model_fusion_rrf(
-                siglip_ranking,
-                dinov2_ranking,
-                k=self.rrf_k,
-                top_k=top_k,
-                exclude_indices=exclude_set,
-            )
 
         # Build output results with guaranteed scores
         results = []
@@ -359,9 +358,9 @@ class ImageToImageRetriever:
             results.append({
                 "final_rank": item["final_rank"],
                 "image_id": row["image_id"],
-                "siglip_score": float(siglip_sims[idx]),
-                "dinov2_score": float(dinov2_sims[idx]),
-                "hybrid_score": float(item["fusion_score"]),
+                "siglip_score": float(siglip_sims[idx]) if strategy != "dinov2" and siglip_sims is not None else None,
+                "dinov2_score": float(dinov2_sims[idx]) if strategy != "siglipv2" and dinov2_sims is not None else None,
+                "hybrid_score": float(item["fusion_score"]) if strategy == "mean_embedding" else None,
                 "siglip_rank": item.get("siglip_rank"),
                 "dinov2_rank": item.get("dinov2_rank"),
                 "file_name": row.get("file_name", ""),
@@ -531,10 +530,10 @@ def show_retrieval_results_with_scores(
 ):
     """
     Display retrieved images in a grid with:
-    - #{Rank}: {Image ID}
-    - SigLIP: {siglip_score:.4f}
-    - DINO:   {dinov2_score:.4f}
-    - Hybrid: {hybrid_score:.5f}
+- #{Rank}: {Image ID}
+- SigLIP: {siglip_score:.4f}
+- DINO:   {dinov2_score:.4f}
+- Hybrid: {hybrid_score:.5f}
     """
     n = len(results)
     if n == 0:

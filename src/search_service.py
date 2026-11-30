@@ -195,7 +195,7 @@ class SearchService:
         self._image_retriever = ImageToImageRetriever(metadata, *vectors, excluded_image_ids=self.excluded_ids)
 
     def search_images(self, reference_ids, top_k=20, strategy="mean_embedding"):
-        if top_k < 1 or strategy not in {"mean_embedding", "per_reference_rrf"}:
+        if top_k < 1 or strategy not in {"mean_embedding", "dinov2", "siglipv2"}:
             raise ValueError("top_k hoặc chiến lược tìm ảnh không hợp lệ.")
         ids = list(dict.fromkeys(self.require_searchable(value) for value in reference_ids))
         if not ids or any(key not in self.rows_by_id for key in ids):
