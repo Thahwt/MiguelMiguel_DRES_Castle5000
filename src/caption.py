@@ -146,7 +146,7 @@ def main(argv=None):
         sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
-    parser.add_argument("--data-root", type=Path, default=PROJECT_ROOT / "data")
+    parser.add_argument("--data-root", type=Path, default=PROJECT_ROOT / "data" / "Filtered_All_Data")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)
     parser.add_argument("--model", default=MODEL, help="Qwen2.5-VL-compatible checkpoint or local path")
     parser.add_argument("--revision", default="main", help="Pin a model commit for reproducibility")

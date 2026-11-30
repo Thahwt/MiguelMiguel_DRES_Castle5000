@@ -13,7 +13,6 @@ import re
 import sys
 import tempfile
 import warnings
-from collections import Counter
 from pathlib import Path
 
 from PIL import Image, ImageFile
@@ -25,7 +24,7 @@ IMAGE_PREFIX = "day1_Kitchen_"
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
 NAME_PATTERN = re.compile(r"(?P<hour>[0-2][0-9])_(?P<frame>[0-9]+)")
 FIELDS = (
-    "imageID", "file_path", "collection", "batch", "hour", "frame_index",
+    "imageID", "file_path", "collection", "hour", "frame_index",
     "width", "height", "size_bytes", "sha256",
 )
 
@@ -97,8 +96,6 @@ def scan_images(data_root: Path, expected_count: int | None = 5000) -> list[dict
             "imageID": image_id,
             "file_path": relative_path,
             "collection": COLLECTION,
-            "batch": path.relative_to(data_root).parts[0]
-            if len(path.relative_to(data_root).parts) > 1 else "",
             "hour": int(match["hour"]),
             "frame_index": int(match["frame"]),
             "width": width,
@@ -137,11 +134,11 @@ def write_manifest(rows: list[dict], output: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-root", type=Path, default=PROJECT_ROOT / "data")
+    parser.add_argument("--data-root", type=Path, default=PROJECT_ROOT / "data" / "Filtered_All_Data")
     parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "artifacts" / "manifest.csv")
     parser.add_argument(
-        "--expected-count", type=int, default=5000,
-        help="Required number of images (default: 5000); 0 disables the count check.",
+        "--expected-count", type=int, default=0,
+        help="Required number of images (default: 0); 0 disables the count check.",
     )
     args = parser.parse_args(argv)
     if args.expected_count < 0:
@@ -156,8 +153,6 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Manifest: {args.output.resolve()}")
     print(f"Data root: {args.data_root.resolve()}")
     print(f"Validated images: {len(rows)}")
-    for batch, count in sorted(Counter(row["batch"] for row in rows).items()):
-        print(f"  {batch or '(root)'}: {count}")
     repeated = len(rows) - len({row["sha256"] for row in rows})
     print(f"Repeated file contents beyond first occurrence: {repeated}")
     return 0

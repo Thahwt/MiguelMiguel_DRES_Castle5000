@@ -154,7 +154,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     build = sub.add_parser("build", help="Create image vectors; rerun to resume")
-    build.add_argument("--data-root", type=Path, default=PROJECT_ROOT / "data")
+    build.add_argument("--data-root", type=Path, default=PROJECT_ROOT / "data" / "Filtered_All_Data")
     build.add_argument("--revision", default=REVISION, help="Full Hugging Face model commit hash")
     build.add_argument("--batch-size", type=int, default=8)
     build.add_argument("--limit", type=int, default=0, help="Max NEW embeddings; 0 = all remaining")

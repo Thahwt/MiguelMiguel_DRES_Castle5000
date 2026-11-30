@@ -437,11 +437,10 @@ def get_image_path(metadata: pd.DataFrame, image_id: str, base_dir: str = ".") -
             if os.path.exists(candidate2):
                 return candidate2
 
-    # Fallback scan in data folder
-    for batch in ["Batch1", "Batch2", "Batch3"]:
-        candidate = os.path.join(base_dir, "data", batch, f"{clean_id}.jpg")
-        if os.path.exists(candidate):
-            return candidate
+    # Fallback scan in Filtered_All_Data folder
+    candidate = os.path.join(base_dir, "data", "Filtered_All_Data", f"{clean_id}.jpg")
+    if os.path.exists(candidate):
+        return candidate
     return ""
 
 

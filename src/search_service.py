@@ -38,7 +38,7 @@ class SearchService:
 
     def __init__(self, project_root, device="auto", local_files_only=True, translator=None, qa_suggester=None):
         self.root = Path(project_root).resolve()
-        self.data_root = self.root / "data"
+        self.data_root = self.root / "data" / "Filtered_All_Data"
         self.rows = read_manifest(self.root / "artifacts/manifest.csv")
         self.rows_by_id = {row["imageID"]: row for row in self.rows}
         self.excluded_ids = load_excluded_ids(self.root / "configs/excluded_images.json", self.rows)
